@@ -1,0 +1,30 @@
+<!doctype html><html><body style="margin:0;background:#eaeaea">
+<script type="importmap">{"imports":{"three":"./three-build/three.module.js","three/addons/":"./jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+import {build, applyExplode, exportGLB} from './build.js';
+const q=new URLSearchParams(location.search); const az=+(q.get('az')||35), el=+(q.get('el')||15), ex=+(q.get('ex')||0), zoom=+(q.get('z')||1), mode=q.get('mode')||'view';
+const tx=+(q.get('tx')||0), ty=+(q.get('ty')||0), tz=+(q.get('tz')||0);
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setPixelRatio(1); r.setSize(innerWidth,innerHeight); r.setClearColor(0xeaeaea);
+r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.05; document.body.appendChild(r.domElement);
+const s=new THREE.Scene(); const pm=new THREE.PMREMGenerator(r); s.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; s.environmentIntensity=0.9;
+const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(4,6,5); s.add(key); const rim=new THREE.DirectionalLight(0xffffff,1.2); rim.position.set(-5,3,-4); s.add(rim);
+const cam=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,0.01,100);
+let model;
+if(q.get('file')){ const l=new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const k=new KTX2Loader().setTranscoderPath('./jsm/libs/basis/').detectSupport(r); l.setKTX2Loader(k); model=(await l.loadAsync(q.get('file'))).scene; }
+else model=await build();
+if(mode==='export'){ const buf=await exportGLB(model); const b=new Uint8Array(buf); let str=''; for(let i=0;i<b.length;i+=0x8000) str+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); window.__glb=btoa(str); document.title='done'; }
+else {
+ s.add(model); applyExplode(model,ex);
+ let box=new THREE.Box3().setFromObject(model); const R0=box.getSize(new THREE.Vector3()).length(); if(q.get('focus')){ box=new THREE.Box3(); q.get('focus').split(',').forEach(n=>{ const o=model.getObjectByName(n); if(o) box.expandByObject(o); }); } const c=box.getCenter(new THREE.Vector3()).add(new THREE.Vector3(tx,ty,tz)); const R=(q.get('focus')?box.getSize(new THREE.Vector3()).length():R0)*1.25/zoom;
+ const a=az*Math.PI/180,e=el*Math.PI/180; cam.position.set(c.x+R*Math.sin(a)*Math.cos(e),c.y+R*Math.sin(e),c.z+R*Math.cos(a)*Math.cos(e)); cam.lookAt(c);
+ // ground shadow-ish plane
+ r.render(s,cam); await new Promise(r2=>setTimeout(r2,300)); r.render(s,cam);
+ if(q.get('pick')){ const [px,py]=q.get('pick').split(',').map(Number); const out=[]; model.traverse(o=>{ if(!o.isMesh) return; const b=new THREE.Box3().setFromObject(o); const p=b.getCenter(new THREE.Vector3()).project(cam); const X=(p.x+1)/2*innerWidth, Y=(1-p.y)/2*innerHeight; const d=Math.hypot(X-px,Y-py); out.push([d,o.name,o.parent&&o.parent.name]); }); out.sort((a,b)=>a[0]-b[0]); window.__pick=out.slice(0,6); }
+ document.title='done';
+}
+</script></body></html>
