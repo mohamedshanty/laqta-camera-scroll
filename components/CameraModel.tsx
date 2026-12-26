@@ -89,7 +89,7 @@ const PARTS: PartDef[] = [
     label: { ar: "جسم العدسة", en: "LENS BARREL", at: [0, -0.95, 0], minor: true } },
   { name: "focusRing", pos: [0, 0, 1.45], off: [0, 0, 1.75], delay: 0.08, fade: "strip",
     label: { ar: "حلقة التركيز", en: "FOCUS RING", at: [0, 0.95, 0] },
-    strip: { pos: [2.7, 0, 2.2], rot: [0, -1.1, 0] } },
+    strip: { pos: [2.6, 0, 2.2], rot: [0, -1.3, 0] } },
   { name: "apertureBlades", pos: [0, 0, 1.4], off: [0, 0, 0.85], delay: 0.14, fade: "rest",
     label: { ar: "شفرات الفتحة", en: "APERTURE", at: [0, -0.7, 0], minor: true } },
   { name: "sensorMount", pos: [0, 0, 0.57], off: [0, 0, 0.55], delay: 0.2, fade: "heart",
@@ -99,7 +99,7 @@ const PARTS: PartDef[] = [
   { name: "mainBoard", pos: [0.1, 0, -0.3], off: [0, 0, -2.4], delay: 0.2, fade: "heart",
     label: { ar: "اللوحة", en: "MAIN BOARD", at: [-0.9, 1, 0], minor: true } },
   { name: "processor", pos: [0.55, 0.15, -0.36], off: [0, 0, -2.9], delay: 0.22, fade: "heart",
-    label: { ar: "المعالج", en: "PROCESSOR", at: [0, 0.5, 0] } },
+    label: { ar: "المعالج", en: "PROCESSOR", at: [0, 0.5, 0], minor: true } },
   { name: "body", pos: [0, 0, 0], off: [0, 0, -1.35], delay: 0.22, fade: "rest",
     label: { ar: "الجسم", en: "BODY", at: [1.3, -1.15, 0] } },
   { name: "grip", pos: [-1.18, -0.02, 0.62], off: [-0.35, 0, -1.35], delay: 0.24, fade: "rest" },
@@ -121,7 +121,7 @@ const PARTS: PartDef[] = [
     label: { ar: "الشاشة", en: "SCREEN", at: [0, 0.95, 0], minor: true } },
   { name: "screenHinge", pos: [0.25, 0.73, -0.6], off: [0, 0.05, -3.3], delay: 0.26, fade: "rest" },
   { name: "battery", pos: [-1.18, -0.18, 0.3], off: [0, -2.3, -1.0], delay: 0.3, fade: "rest",
-    label: { ar: "البطارية", en: "BATTERY", at: [0.55, 0, 0] } },
+    label: { ar: "البطارية", en: "BATTERY", at: [0.55, 0, 0], minor: true } },
   { name: "batteryDoor", pos: [-1.18, -1.04, 0.45], off: [0, -2.9, -1.1], delay: 0.32, fade: "rest" },
 ];
 
@@ -295,7 +295,7 @@ export default function CameraModel({ pose }: { pose: React.MutableRefObject<Pos
       }
       const lab = labels.current[i];
       if (lab) {
-        const o = Math.max(p.labels, d.strip ? p.strip : 0);
+        const o = d.strip ? p.strip : p.labels;
         lab.style.opacity = o.toFixed(3);
         lab.style.visibility = o < 0.02 ? "hidden" : "visible";
       }
@@ -306,8 +306,8 @@ export default function CameraModel({ pose }: { pose: React.MutableRefObject<Pos
       const m = cache[key] as THREE.MeshStandardMaterial;
       const fade = key.split(":")[1] as Fade;
       let o = 1;
-      if (fade === "rest") o = (1 - p.heart) * (1 - p.strip * 0.9);
-      else if (fade === "heart") o = 1 - p.strip * 0.9;
+      if (fade === "rest") o = (1 - p.heart) * (1 - p.strip);
+      else if (fade === "heart") o = 1 - p.strip;
       else o = 1 - p.heart;
       const base = (m.userData.baseOpacity as number) ?? 1;
       m.opacity = base * o;

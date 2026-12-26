@@ -103,7 +103,8 @@ export default function Laqta() {
       const bg = Math.round(lerp(234, 5, dark));
       document.body.style.backgroundColor = `rgb(${bg},${bg},${bg})`;
       document.documentElement.style.setProperty("--dark", dark.toFixed(3));
-      header?.classList.toggle("is-dark", dark > 0.5);
+      const lensClose = smooth(4.0, 4.22, Ts) * (1 - smooth(4.88, 5.15, Ts));
+      header?.classList.toggle("is-dark", Math.max(dark, lensClose) > 0.5);
 
       if (reduced) return;
 
@@ -206,7 +207,7 @@ export default function Laqta() {
             <div className="ch-in">
               <h2 className="slide slide-a" data-slide="a">خفيفة بالإيد</h2>
               <h2 className="slide slide-b" data-slide="b">ثقيلة بالصورة</h2>
-              <div className="edge edge-end">
+              <div className="edge edge-start">
                 <p className="cap">01 — PROFILE</p>
                 <p>قبضة عميقة، بكرات تحت إصبعك، وجسم ما بيتعبك بيوم تصوير طويل.</p>
               </div>

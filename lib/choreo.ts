@@ -33,25 +33,25 @@ const KEYS: Key[] = [
   { t: 0.0, ry: -0.55, rx: 0.14, camZ: 10, m: { y: MOBILE_Y } },
   { t: 0.55, ry: -0.42, rx: 0.12, camZ: 9.6, m: { y: MOBILE_Y } },
 
-  { t: 1.2, ry: -1.5, rx: 0.05, s: 1.05, camZ: 9.4, m: { y: MOBILE_Y } },
-  { t: 1.8, ry: -1.62, rx: 0.05, s: 1.05, camZ: 9.2, m: { y: MOBILE_Y } },
+  { t: 1.2, ry: -1.5, rx: 0.05, s: 0.9, camZ: 9.4, m: { y: 0.04 } },
+  { t: 1.8, ry: -1.62, rx: 0.05, s: 0.9, camZ: 9.2, m: { y: 0.04 } },
 
-  { t: 2.25, ry: -0.95, rx: 0.2, s: 0.95, camZ: 12.5, explode: 0.35, m: { rx: -0.7, ry: -0.35, y: 0.02 } },
-  { t: 2.52, ry: -0.86, rx: 0.18, s: 0.95, camZ: 13.2, explode: 1, labels: 1, m: { rx: -1.05, ry: -0.3, y: 0.02, camZ: 13.6 } },
-  { t: 2.92, ry: -0.78, rx: 0.16, s: 0.95, camZ: 13.2, explode: 1, labels: 1, m: { rx: -1.1, ry: -0.24, y: 0.02, camZ: 13.6 } },
+  { t: 2.25, ry: -0.95, rx: 0.2, s: 0.95, camZ: 12, explode: 0.35, y: -0.1, x: -0.05, m: { rx: -0.7, ry: -0.35, y: -0.06, camZ: 14 } },
+  { t: 2.52, ry: -0.86, rx: 0.18, s: 0.95, camZ: 12.5, explode: 1, labels: 1, y: -0.12, x: -0.06, m: { rx: -1.05, ry: -0.3, y: -0.1, camZ: 15.5 } },
+  { t: 2.92, ry: -0.78, rx: 0.16, s: 0.95, camZ: 12.5, explode: 1, labels: 1, y: -0.12, x: -0.06, m: { rx: -1.1, ry: -0.24, y: -0.1, camZ: 15.5 } },
 
-  { t: 3.22, ry: -0.38, rx: 0.24, s: 1.1, camZ: 7.2, explode: 1, heart: 1, m: { y: 0.12 } },
-  { t: 3.85, ry: -0.12, rx: 0.3, s: 1.1, camZ: 6.6, explode: 1, heart: 1, m: { y: 0.12 } },
+  { t: 3.22, ry: -0.38, rx: 0.24, s: 1.1, camZ: 7.2, explode: 1, heart: 1, x: -0.14, m: { y: 0.12 } },
+  { t: 3.85, ry: -0.12, rx: 0.3, s: 1.1, camZ: 6.6, explode: 1, heart: 1, x: -0.14, m: { y: 0.12 } },
 
-  { t: 4.22, ry: 0, rx: 0, s: 1, camZ: 4.5, close: 1, aperture: 0, m: { y: 0.06 } },
-  { t: 4.55, ry: 0.04, rx: 0.02, s: 1, camZ: 4.2, close: 1, aperture: 1, m: { y: 0.06 } },
-  { t: 4.88, ry: 0, rx: 0, s: 1, camZ: 4.0, close: 1, aperture: 0.25, m: { y: 0.06 } },
+  { t: 4.22, ry: 0, rx: 0, s: 1, camZ: 3.6, close: 1, aperture: 0, y: 0.04, m: { y: 0.06 } },
+  { t: 4.55, ry: 0.04, rx: 0.02, s: 1, camZ: 3.3, close: 1, aperture: 1, y: 0.04, m: { y: 0.06 } },
+  { t: 4.88, ry: 0, rx: 0, s: 1, camZ: 3.15, close: 1, aperture: 0.25, y: 0.04, m: { y: 0.06 } },
 
-  { t: 5.22, ry: -Math.PI / 2, rx: 0, s: 1.75, camZ: 8.6, m: { y: 0.1, s: 1.55 } },
-  { t: 5.85, ry: -Math.PI / 2 - 0.05, rx: 0.03, s: 1.82, camZ: 8.3, m: { y: 0.1, s: 1.6 } },
+  { t: 5.22, ry: -Math.PI / 2, rx: 0, s: 1.45, camZ: 8.6, m: { y: 0.14, s: 0.95 } },
+  { t: 5.85, ry: -Math.PI / 2 - 0.05, rx: 0.03, s: 1.5, camZ: 8.3, m: { y: 0.14, s: 1.0 } },
 
-  { t: 6.22, ry: 0, rx: 0.08, s: 1, camZ: 10.5, strip: 1, m: { y: 0.12, camZ: 11.5 } },
-  { t: 6.85, ry: 0, rx: 0.06, s: 1, camZ: 10.2, strip: 1, m: { y: 0.12, camZ: 11.5 } },
+  { t: 6.22, ry: 0, rx: 0.08, s: 1, camZ: 10.5, strip: 1, m: { y: 0.04, camZ: 18 } },
+  { t: 6.85, ry: 0, rx: 0.06, s: 1, camZ: 10.2, strip: 1, m: { y: 0.04, camZ: 18 } },
 
   { t: 7.06, ry: -0.62, rx: 0.16, s: 1, camZ: 11, explode: 0.55, m: { y: MOBILE_Y } },
   { t: 7.45, ry: -0.5, rx: 0.12, s: 1, camZ: 10, explode: 0, m: { y: MOBILE_Y } },
@@ -114,7 +114,7 @@ export const scrollState = {
 export const CHAPTER_COUNT = 9;
 
 export const COLORWAYS = [
-  { id: "charcoal", ar: "أسود فحمي", color: "#1b1b1d", metal: 0.25, rough: 0.55 },
+  { id: "charcoal", ar: "أسود فحمي", color: "#26262a", metal: 0.35, rough: 0.42 },
   { id: "silver", ar: "فضي", color: "#b9bcc0", metal: 0.92, rough: 0.32 },
   { id: "olive", ar: "أخضر زيتي", color: "#4b5236", metal: 0.3, rough: 0.5 },
   { id: "red", ar: "أحمر داكن", color: "#5c1a1f", metal: 0.35, rough: 0.45 },
