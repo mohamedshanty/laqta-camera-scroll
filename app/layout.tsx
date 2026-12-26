@@ -3,7 +3,7 @@ import { Lalezar, Tajawal } from "next/font/google";
 import "./globals.css";
 const tajawal = Tajawal({ subsets: ["arabic","latin"], weight: ["400","700"], variable: "--font-tajawal", display: "swap" });
 const lalezar = Lalezar({ subsets: ["arabic","latin"], weight: "400", variable: "--font-display", display: "swap" });
-export const viewport: Viewport = { themeColor: "#0a0c10" };
+export const viewport: Viewport = { themeColor: "#ebebeb" };
 export const metadata: Metadata = {
   title: "لقطة | كاميرا بتتفكك قدامك",
   description: "كاميرا لقطة: عدسة وحساس وجسم، كل قطعة إلها قصة. اطلب واتساب.",
