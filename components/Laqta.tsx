@@ -8,16 +8,16 @@ import { CHAPTER_COUNT, COLORWAYS, scrollState } from "@/lib/choreo";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 const WA = "972597867603";
-const GIANT = ["LAQTA X1", "PROFILE", "EXPLODED", "SENSOR", "LENS", "SLIM", "DETAILS", "ONE SHOT", "X1"];
+const GIANT = ["LAQTA X1", "PROFILE", "EXPLODED", "SENSOR", "LENS", "SIDE", "DETAILS", "ONE SHOT", "X1"];
 
 const SPECS: [string, string][] = [
-  ["الحساس", "كامل الإطار · 33MP"],
-  ["المعالج", "LQ-Core 2"],
-  ["العدسة", "35mm · f/1.4"],
-  ["التركيز", "تتبّع العين · 693 نقطة"],
+  ["الحساس", "APS-C · 24MP"],
+  ["المعالج", "LAQTA X1 Engine"],
+  ["العدسة", "24–85mm · f/3.5–4.5"],
+  ["التركيز", "تتبّع العين · 51 نقطة"],
   ["الفيديو", "4K · 60p"],
   ["الجسم", "سبيكة مغنيسيوم"],
-  ["الوزن", "658 غ مع البطارية"],
+  ["الوزن", "690 غ مع البطارية"],
 ];
 
 const smooth = (a: number, b: number, x: number) => {
@@ -103,8 +103,7 @@ export default function Laqta() {
       const bg = Math.round(lerp(234, 5, dark));
       document.body.style.backgroundColor = `rgb(${bg},${bg},${bg})`;
       document.documentElement.style.setProperty("--dark", dark.toFixed(3));
-      const lensClose = smooth(4.0, 4.22, Ts) * (1 - smooth(4.88, 5.15, Ts));
-      header?.classList.toggle("is-dark", Math.max(dark, lensClose) > 0.5);
+      header?.classList.toggle("is-dark", dark > 0.5);
 
       if (reduced) return;
 
@@ -113,7 +112,9 @@ export default function Laqta() {
         if (!inner) return;
         const l = Ts - i;
         const inV = i === 0 ? 1 : smooth(0.04, 0.18, l);
-        const outV = i === chapters.length - 1 ? 1 : 1 - smooth(0.8, 0.95, l);
+        // leave before the sticky frame lets go, so copy never slides over the camera
+        const end = i === chapters.length - 1 ? 2 : Math.min(0.95, 1 - vh / Math.max(vh, chapters[i].offsetHeight));
+        const outV = i === chapters.length - 1 ? 1 : 1 - smooth(end - 0.12, end - 0.01, l);
         const o = inV * outV;
         inner.style.opacity = o.toFixed(3);
         inner.style.transform = `translate3d(0, ${((1 - inV) * 34 - (1 - outV) * 34).toFixed(1)}px, 0)`;
@@ -132,8 +133,8 @@ export default function Laqta() {
         ring.style.opacity = (1 - smooth(0.4, 1, Ts)).toFixed(3);
       }
       const lp = Ts - 1;
-      if (slideA) slideA.style.transform = `translate3d(${((0.5 - lp) * 70).toFixed(1)}vw,0,0)`;
-      if (slideB) slideB.style.transform = `translate3d(${((lp - 0.5) * 70).toFixed(1)}vw,0,0)`;
+      if (slideA) slideA.style.transform = `translate3d(${((0.5 - lp) * 30).toFixed(1)}vw,0,0)`;
+      if (slideB) slideB.style.transform = `translate3d(${((lp - 0.5) * 30).toFixed(1)}vw,0,0)`;
       if (counter) {
         const l = Math.min(1, Math.max(0, Ts - 3));
         counter.textContent = String(Math.round(100 * Math.pow(2, l * 10))).padStart(6, "0");
@@ -233,7 +234,7 @@ export default function Laqta() {
               <div className="edge edge-start">
                 <p className="cap">03 — THE SENSOR HEART</p>
                 <h2>قلبها الحساس</h2>
-                <p>حساس كامل الإطار بيقرأ الظل قبل النور، ومعالج بيلحق كل لقطة.</p>
+                <p>حساس APS-C بيقرأ الظل قبل النور، ومعالج LAQTA X1 بيلحق كل لقطة.</p>
               </div>
               <div className="counter"><span>ISO</span><b data-counter>000100</b></div>
             </div>
@@ -245,9 +246,9 @@ export default function Laqta() {
             <div className="ch-in">
               <div className="cross" aria-hidden="true"><i /><i /></div>
               <div className="center-title">
-                <p className="cap">04 — LENS · 35mm f/1.4</p>
+                <p className="cap">04 — LENS · 24–85mm f/3.5–4.5</p>
                 <h2>العدسة</h2>
-                <p>زجاج مصقول بطبقات ضد الانعكاس، والفتحة بتنفتح وبتسكّر معك.</p>
+                <p>خمس عدسات بطبقات ضد الانعكاس، وفتحة بتسع ريش بتنفتح وبتسكّر معك.</p>
               </div>
             </div>
           </div>
@@ -257,9 +258,9 @@ export default function Laqta() {
           <div className="ch-stick">
             <div className="ch-in">
               <div className="edge edge-bottom">
-                <p className="cap">05 — SLIM PROFILE</p>
-                <h2>نحيفة</h2>
-                <p>جسم رفيع ومعدن مشغول بدقة، بيدخل بأي شنطة.</p>
+                <p className="cap">05 — SIDE PROFILE</p>
+                <h2>من الجنب</h2>
+                <p>جسم متوازن وقبضة عميقة، وعدسة بتلفّ تحت إصبعك بنعومة.</p>
               </div>
             </div>
           </div>

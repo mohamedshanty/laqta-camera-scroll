@@ -33,27 +33,27 @@ const KEYS: Key[] = [
   { t: 0.0, ry: -0.55, rx: 0.14, camZ: 10, m: { y: MOBILE_Y } },
   { t: 0.55, ry: -0.42, rx: 0.12, camZ: 9.6, m: { y: MOBILE_Y } },
 
-  { t: 1.2, ry: -1.35, rx: 0.05, s: 0.9, camZ: 9.4, m: { y: 0.04 } },
-  { t: 1.8, ry: -1.45, rx: 0.05, s: 0.9, camZ: 9.2, m: { y: 0.04 } },
+  { t: 1.2, ry: -1.35, rx: 0.05, s: 0.82, camZ: 9.4, x: -0.12, m: { y: 0.04, s: 0.9 } },
+  { t: 1.8, ry: -1.45, rx: 0.05, s: 0.82, camZ: 9.2, x: -0.12, m: { y: 0.04, s: 0.9 } },
 
-  { t: 2.25, ry: -0.95, rx: 0.2, s: 0.95, camZ: 12, explode: 0.35, labels: 0.6, y: -0.1, x: -0.05, m: { rx: -0.7, ry: -0.35, y: -0.06, camZ: 14 } },
+  { t: 2.25, ry: -0.95, rx: 0.2, s: 0.95, camZ: 12, explode: 0.35, labels: 0, y: -0.1, x: -0.05, m: { rx: -0.7, ry: -0.35, y: -0.06, camZ: 14 } },
   { t: 2.52, ry: -0.86, rx: 0.18, s: 0.95, camZ: 12.5, explode: 1, labels: 1, y: -0.12, x: -0.06, m: { rx: -1.05, ry: -0.3, y: -0.1, camZ: 15.5 } },
   { t: 2.92, ry: -0.78, rx: 0.16, s: 0.95, camZ: 12.5, explode: 1, labels: 1, y: -0.12, x: -0.06, m: { rx: -1.1, ry: -0.24, y: -0.1, camZ: 15.5 } },
 
-  { t: 3.22, ry: -0.38, rx: 0.24, s: 1.1, camZ: 7.2, explode: 1, heart: 1, x: -0.14, m: { y: 0.12 } },
-  { t: 3.85, ry: -0.12, rx: 0.3, s: 1.1, camZ: 6.6, explode: 1, heart: 1, x: -0.14, m: { y: 0.12 } },
+  { t: 3.22, ry: -0.38, rx: 0.24, s: 1.1, camZ: 7.2, explode: 1, heart: 1, x: -0.14, m: { y: 0.15, camZ: 11.6 } },
+  { t: 3.85, ry: -0.12, rx: 0.3, s: 1.1, camZ: 6.6, explode: 1, heart: 1, x: -0.14, m: { y: 0.15, camZ: 11 } },
 
-  { t: 4.22, ry: 0, rx: 0, s: 1, camZ: 4.6, close: 1, aperture: 0, y: 0.04, m: { y: 0.06 } },
-  { t: 4.55, ry: 0.04, rx: 0.02, s: 1, camZ: 4.3, close: 1, aperture: 1, y: 0.04, m: { y: 0.06 } },
-  { t: 4.88, ry: 0, rx: 0, s: 1, camZ: 4.15, close: 1, aperture: 0.25, y: 0.04, m: { y: 0.06 } },
+  { t: 4.22, ry: 0, rx: 0, s: 1, camZ: 7.0, close: 1, aperture: 0, y: 0.07, m: { y: 0.12, camZ: 7.4 } },
+  { t: 4.55, ry: 0.04, rx: 0.02, s: 1, camZ: 6.7, close: 1, aperture: 1, y: 0.07, m: { y: 0.12, camZ: 7.1 } },
+  { t: 4.88, ry: 0, rx: 0, s: 1, camZ: 6.6, close: 1, aperture: 0.25, y: 0.07, m: { y: 0.12, camZ: 7.0 } },
 
-  { t: 5.22, ry: -Math.PI / 2, rx: 0, s: 1.45, camZ: 8.6, m: { y: 0.14, s: 0.95 } },
-  { t: 5.85, ry: -Math.PI / 2 - 0.05, rx: 0.03, s: 1.5, camZ: 8.3, m: { y: 0.14, s: 1.0 } },
+  { t: 5.22, ry: -Math.PI / 2, rx: 0, s: 1.0, camZ: 9.6, x: -0.1, y: 0.1, m: { y: 0.16, s: 0.78 } },
+  { t: 5.85, ry: -Math.PI / 2 - 0.05, rx: 0.03, s: 1.04, camZ: 9.4, x: -0.1, y: 0.1, m: { y: 0.16, s: 0.82 } },
 
-  { t: 6.22, ry: 0, rx: 0.08, s: 1, camZ: 10.5, strip: 1, m: { y: 0.04, camZ: 18 } },
-  { t: 6.85, ry: 0, rx: 0.06, s: 1, camZ: 10.2, strip: 1, m: { y: 0.04, camZ: 18 } },
+  { t: 6.22, ry: 0, rx: 0.08, s: 1, camZ: 10.5, strip: 1, m: { y: 0.04, camZ: 14 } },
+  { t: 6.85, ry: 0, rx: 0.06, s: 1, camZ: 10.2, strip: 1, m: { y: 0.04, camZ: 14 } },
 
-  { t: 7.06, ry: -0.62, rx: 0.16, s: 1, camZ: 11, explode: 0.55, m: { y: MOBILE_Y } },
+  { t: 7.06, ry: -0.62, rx: 0.16, s: 1, camZ: 11, explode: 0.55, m: { y: MOBILE_Y, camZ: 13.5 } },
   { t: 7.45, ry: -0.5, rx: 0.12, s: 1, camZ: 10, explode: 0, m: { y: MOBILE_Y } },
   { t: 7.95, ry: -0.44, rx: 0.12, s: 1, camZ: 9.8, m: { y: MOBILE_Y } },
 
@@ -113,9 +113,10 @@ export const scrollState = {
 
 export const CHAPTER_COUNT = 9;
 
-export const COLORWAYS = [
-  { id: "charcoal", ar: "أسود فحمي", color: "#26262a", metal: 0.35, rough: 0.42 },
-  { id: "silver", ar: "فضي", color: "#b9bcc0", metal: 0.92, rough: 0.32 },
-  { id: "olive", ar: "أخضر زيتي", color: "#4b5236", metal: 0.3, rough: 0.5 },
-  { id: "red", ar: "أحمر داكن", color: "#5c1a1f", metal: 0.35, rough: 0.45 },
+// The body texture is baked dark, so a finish is a multiplier on it (values above 1 lift it).
+export const COLORWAYS: { id: string; ar: string; color: string; tint: [number, number, number] }[] = [
+  { id: "charcoal", ar: "أسود فحمي", color: "#26262a", tint: [1, 1, 1] },
+  { id: "graphite", ar: "رمادي جرافيت", color: "#8d9096", tint: [2.5, 2.55, 2.7] },
+  { id: "olive", ar: "أخضر زيتي", color: "#4b5236", tint: [1.45, 1.7, 1.05] },
+  { id: "red", ar: "أحمر داكن", color: "#5c1a1f", tint: [2.3, 0.95, 0.95] },
 ];

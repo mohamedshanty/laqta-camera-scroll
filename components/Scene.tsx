@@ -23,7 +23,7 @@ function Rig({ pose }: { pose: React.MutableRefObject<Pose> }) {
     // screen-fit: narrow (portrait) screens need the camera further away
     const portrait = Math.max(1, 1.2 / aspect);
     const fit = scrollState.mobile ? portrait * 0.95 : portrait * 1.5;
-    const f = fit * (1 - p.close * (scrollState.mobile ? 0.45 : 0)); // close-up stays close on phones
+    const f = fit * (1 - p.close * (scrollState.mobile ? 0.18 : 0)); // close-up stays close on phones
     const dist = p.camZ * f;
     const visH = 2 * dist * TAN;
     const visW = visH * aspect;
@@ -92,13 +92,13 @@ function Shadow({ pose }: { pose: React.MutableRefObject<Pose> }) {
       ref.current.scale.setScalar(p.s);
       ref.current.traverse((c) => {
         const m = (c as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
-        if (m && "opacity" in m) { m.transparent = true; m.opacity = 0.55 * o; }
+        if (m && "opacity" in m) { m.transparent = true; m.opacity = 0.3 * o; }
       });
     }
   });
   return (
     <group ref={ref}>
-      <ContactShadows opacity={0.55} scale={9} blur={2.6} far={3} resolution={256} color="#000000" />
+      <ContactShadows opacity={0.3} scale={8} blur={3.2} far={3} resolution={256} color="#000000" />
     </group>
   );
 }
@@ -131,10 +131,12 @@ export default function Scene({ onReady }: { onReady: () => void }) {
           <Lightformer form="rect" intensity={0.6} position={[0, -4, 0]} scale={[10, 10, 1]} rotation-x={-Math.PI / 2} color="#888" />
         </Environment>
       </Suspense>
-      <Rig pose={pose} />
+      <Suspense fallback={null}>
+        <Rig pose={pose} />
+        <FirstFrame onReady={() => { if (!ready.current) { ready.current = true; onReady(); } }} />
+      </Suspense>
       <Particles pose={pose} />
       <Shadow pose={pose} />
-      <FirstFrame onReady={() => { if (!ready.current) { ready.current = true; onReady(); } }} />
     </Canvas>
   );
 }
