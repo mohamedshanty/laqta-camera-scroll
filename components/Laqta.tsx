@@ -8,7 +8,12 @@ import { CHAPTER_COUNT, COLORWAYS, scrollState } from "@/lib/choreo";
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
 const WA = "972597867603";
-const GIANT = ["LAQTA X1", "PROFILE", "EXPLODED", "SENSOR", "LENS", "SIDE", "DETAILS", "ONE SHOT", "X1"];
+// Giant set-design words frame the camera instead of sitting behind it: each chapter
+// places its word(s) in the space the camera leaves free (see .gw-N in globals.css).
+// Chapter 1 has no giant word: its two headlines already sit above and below the camera.
+const GIANT: ([string] | [string, string] | null)[] = [
+  ["LAQTA", "X1"], null, ["EXPLODED"], ["SENSOR"], ["LENS"], ["SIDE"], ["DETAILS"], ["ONE", "SHOT"], ["X1"],
+];
 
 const SPECS: [string, string][] = [
   ["الحساس", "APS-C · 24MP"],
@@ -122,11 +127,12 @@ export default function Laqta() {
       });
 
       // giant set-design words: broader windows, drifting at their own speed
-      giants.forEach((g, i) => {
+      giants.forEach((g) => {
+        const i = Number(g.dataset.i);
         const l = Ts - i;
         const o = smooth(-0.15, 0.12, l) * (1 - smooth(0.85, 1.1, l));
         g.style.opacity = (i === 0 ? Math.max(o, 1 - smooth(0.35, 0.95, Ts)) : o).toFixed(3);
-        g.style.transform = `translate3d(${((0.5 - l) * 9).toFixed(2)}vw, 0, 0)`;
+        g.style.transform = `translate3d(${((0.5 - l) * 2.5).toFixed(2)}vw, 0, 0)`;
       });
       if (ring) {
         ring.style.transform = `translate(-50%, -50%) rotate(${(Ts * 90).toFixed(1)}deg)`;
@@ -171,8 +177,11 @@ export default function Laqta() {
             ))}
           </svg>
         </div>
-        {GIANT.map((w, i) => (
-          <div key={w} className={`giant-word gw-${i}`}>{w}</div>
+        {GIANT.map((w, i) => w && (
+          <div key={i} data-i={i} className={`giant-word gw-${i}`}>
+            <span className="ga">{w[0]}</span>
+            {w[1] && <span className="gb">{w[1]}</span>}
+          </div>
         ))}
       </div>
 

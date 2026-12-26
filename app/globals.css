@@ -209,3 +209,35 @@ h2{font-size:clamp(38px,4.6vw,66px);margin-bottom:12px}
 .center-title{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;bottom:5svh}
 @media (max-width:760px){.giant-word.gw-0{font-size:14vw}}
 @media (prefers-reduced-motion:reduce){.giant{position:absolute;height:100svh}}
+
+/* v6: giant words frame the camera, never behind it.
+   Each chapter puts its word(s) where the camera leaves room: above and below, or left and right. */
+.giant-word{display:block;font-size:inherit;padding:0!important}
+.giant-word span{position:absolute;line-height:.9;white-space:nowrap}
+.giant-word:not(.gw-0) span{-webkit-text-stroke:1.5px #b9b9b9;color:transparent}
+.giant-word.gw-3 span{-webkit-text-stroke-color:#3a3a3a}
+.gw-0 .ga{top:9svh;left:50%;transform:translateX(-50%);font-size:min(10vw,17svh)}
+.gw-0 .gb{top:38svh;right:4vw;font-size:min(12vw,20svh)}
+.gw-2 .ga{top:11svh;left:3vw;font-size:min(6vw,12svh)}
+.gw-3 .ga{bottom:6svh;right:3vw;font-size:min(7vw,13svh)}
+.gw-4 .ga{top:36svh;right:2vw;font-size:min(7vw,13svh)}
+.gw-5 .ga{top:16svh;right:2vw;font-size:min(8vw,15svh)}
+.gw-6 .ga{bottom:8svh;left:50%;transform:translateX(-50%);font-size:min(8vw,14svh)}
+.gw-7 .ga{top:11svh;left:3vw;font-size:min(8vw,15svh)}
+.gw-7 .gb{bottom:6svh;right:3vw;font-size:min(8vw,15svh)}
+.gw-8 .ga{bottom:6svh;left:3vw;font-size:min(10vw,17svh)}
+@media (max-width:760px){
+  .giant-word span{font-size:15vw}
+  .gw-0 .ga{top:9.5svh;font-size:16vw}
+  .gw-0 .gb{top:60svh;right:auto;left:6vw;font-size:19vw}
+  .cap-corner{display:none}
+  .gw-2 .ga{top:auto;bottom:3svh;left:50%;transform:translateX(-50%);font-size:14vw}
+  .gw-3 .ga{bottom:auto;top:9.5svh;right:50%;transform:translateX(50%);font-size:15vw}
+  .gw-4{display:none}
+  .gw-5 .ga{top:47svh;right:auto;left:6vw;font-size:20vw}
+  .gw-6 .ga{bottom:auto;top:57svh;font-size:14vw}
+  .gw-7 .ga{top:10svh;left:6vw;font-size:17vw}
+  .gw-7 .gb{top:52svh;bottom:auto;right:6vw;font-size:17vw}
+  .gw-8{display:none}
+}
+@media (prefers-reduced-motion:reduce){.giant-word.gw-0{display:block}}
