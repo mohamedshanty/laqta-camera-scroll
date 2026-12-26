@@ -11,7 +11,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import type { Pose } from "@/lib/choreo";
 import { COLORWAYS, scrollState } from "@/lib/choreo";
 
-type Fade = "rest" | "heart" | "strip";
+type Fade = "rest" | "heart" | "strip" | "board";
 type V3 = [number, number, number];
 
 type PartDef = {
@@ -26,6 +26,27 @@ type PartDef = {
 
 
 
+
+// ---------- procedural surface detail (no downloads: leatherette, knurling, markings)
+function canvasTex(w:number,h:number,draw:(c:CanvasRenderingContext2D)=>void,rx=1,ry=1){
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d")!;draw(c);
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+let TEX:Record<string,THREE.Texture>|null=null;
+function textures(){
+  if(TEX)return TEX;
+  let seed=11;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const leather=canvasTex(256,256,c=>{c.fillStyle="#808080";c.fillRect(0,0,256,256);for(let i=0;i<9000;i++){const g=90+rnd()*90;c.fillStyle=`rgb(${g},${g},${g})`;c.beginPath();c.ellipse(rnd()*256,rnd()*256,1+rnd()*2.4,0.7+rnd()*1.6,rnd()*3,0,7);c.fill();}},6,4);
+  const ribs=canvasTex(256,64,c=>{for(let x=0;x<256;x+=8){const g=c.createLinearGradient(x,0,x+8,0);g.addColorStop(0,"#333");g.addColorStop(.5,"#b5b5b5");g.addColorStop(1,"#222");c.fillStyle=g;c.fillRect(x,0,8,64);}},10,1);
+  const brushed=canvasTex(256,256,c=>{c.fillStyle="#8a8a8a";c.fillRect(0,0,256,256);for(let i=0;i<1400;i++){const g=100+rnd()*70;c.strokeStyle=`rgba(${g},${g},${g},.5)`;const y=rnd()*256;c.beginPath();c.moveTo(0,y);c.lineTo(256,y+(rnd()-.5)*3);c.stroke();}},3,1);
+  const lensText=canvasTex(1024,96,c=>{c.fillStyle="#0b0b0d";c.fillRect(0,0,1024,96);c.fillStyle="#e8e8e8";c.font="600 34px Arial";c.textAlign="center";c.fillText("LAQTA  35mm  1:1.4  ø58  •  LQ-MOUNT  •  0.28m/0.92ft  •",512,60);});
+  const barrelMarks=canvasTex(1024,128,c=>{c.fillStyle="#101012";c.fillRect(0,0,1024,128);c.fillStyle="#ddd";c.font="600 30px Arial";c.textAlign="center";["1.4","2","2.8","4","5.6","8","11","16"].forEach((v,i)=>{const x=90+i*120;c.fillRect(x-1,8,2,22);c.fillText(v,x,72);});c.fillStyle="#c8102e";c.fillRect(510,84,4,30);});
+  const brand=canvasTex(512,128,c=>{c.clearRect(0,0,512,128);c.fillStyle="#f0f0f0";c.font="800 72px Arial";c.textAlign="center";c.fillText("LAQTA",256,88);});
+  const screenUI=canvasTex(640,400,c=>{const g=c.createLinearGradient(0,0,640,400);g.addColorStop(0,"#1b2a3d");g.addColorStop(.55,"#0d1622");g.addColorStop(1,"#26343a");c.fillStyle=g;c.fillRect(0,0,640,400);c.strokeStyle="rgba(255,255,255,.35)";for(let i=1;i<3;i++){c.beginPath();c.moveTo(640*i/3,0);c.lineTo(640*i/3,400);c.stroke();c.beginPath();c.moveTo(0,400*i/3);c.lineTo(640,400*i/3);c.stroke();}c.strokeStyle="#7ee787";c.lineWidth=3;c.strokeRect(255,120,130,130);c.fillStyle="#fff";c.font="600 26px Arial";c.fillText("1/250   f/1.4   ISO 100",28,372);c.fillStyle="#c8102e";c.beginPath();c.arc(592,42,12,0,7);c.fill();});
+  const dialTop=canvasTex(256,256,c=>{c.fillStyle="#1c1c1f";c.beginPath();c.arc(128,128,128,0,7);c.fill();c.fillStyle="#ddd";c.font="700 30px Arial";c.textAlign="center";["A","S","M","P","AUTO"].forEach((v,i)=>{const a=i/5*Math.PI*2-Math.PI/2;c.fillText(v,128+Math.cos(a)*88,140+Math.sin(a)*88);});c.fillStyle="#c8102e";c.fillRect(124,8,8,26);});
+  TEX={leather,ribs,brushed,lensText,barrelMarks,brand,screenUI,dialTop};return TEX;
+}
+
 // ---------- materials (one cache per fade group so groups can fade independently)
 function useMaterials() {
   return useMemo(() => {
@@ -35,12 +56,16 @@ function useMaterials() {
       if (cache[key]) return cache[key];
       let m: THREE.Material;
       switch (kind) {
-        case "shell": m = new THREE.MeshStandardMaterial({ color: COLORWAYS[0].color, metalness: 0.25, roughness: 0.55 }); break;
-        case "rubber": m = new THREE.MeshStandardMaterial({ color: "#111113", metalness: 0.05, roughness: 0.92 }); break;
-        case "knurl": m = new THREE.MeshStandardMaterial({ color: "#2a2a2d", metalness: 0.85, roughness: 0.38, flatShading: true }); break;
+        case "shell": m = new THREE.MeshStandardMaterial({ color: COLORWAYS[0].color, metalness: 0.35, roughness: 0.46, bumpMap: textures().brushed, bumpScale: 0.6 }); break;
+        case "rubber": m = new THREE.MeshStandardMaterial({ color: "#17171a", metalness: 0.02, roughness: 0.94, bumpMap: textures().leather, bumpScale: 2.2 }); break;
+        case "knurl": m = new THREE.MeshStandardMaterial({ color: "#2c2c30", metalness: 0.8, roughness: 0.42, bumpMap: textures().ribs, bumpScale: 3 }); break;
         case "metal": m = new THREE.MeshStandardMaterial({ color: "#d7d8da", metalness: 1, roughness: 0.22 }); break;
         case "darkmetal": m = new THREE.MeshStandardMaterial({ color: "#3a3b3e", metalness: 0.9, roughness: 0.35 }); break;
-        case "lensbody": m = new THREE.MeshStandardMaterial({ color: "#0c0c0e", metalness: 0.4, roughness: 0.42 }); break;
+        case "lensbody": m = new THREE.MeshStandardMaterial({ color: "#101013", metalness: 0.45, roughness: 0.38, bumpMap: textures().brushed, bumpScale: 0.4 }); break;
+        case "lensText": m = new THREE.MeshStandardMaterial({ map: textures().lensText, metalness: 0.4, roughness: 0.4 }); break;
+        case "barrelMarks": m = new THREE.MeshStandardMaterial({ map: textures().barrelMarks, metalness: 0.4, roughness: 0.42 }); break;
+        case "brand": m = new THREE.MeshBasicMaterial({ map: textures().brand, transparent: true }); break;
+        case "dialTop": m = new THREE.MeshStandardMaterial({ map: textures().dialTop, metalness: 0.6, roughness: 0.4 }); break;
         case "red": m = new THREE.MeshStandardMaterial({ color: "#c8102e", metalness: 0.3, roughness: 0.4, emissive: "#3a0008" }); break;
         case "glass": m = new THREE.MeshPhysicalMaterial({ color: "#1d2a52", metalness: 0.1, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.8, iridescenceIOR: 1.6, envMapIntensity: 2.2, transparent: true, opacity: 0.55 }); break;
         case "element": m = new THREE.MeshPhysicalMaterial({ color: "#8fb3ff", metalness: 0.05, roughness: 0.05, clearcoat: 1, iridescence: 0.5, transparent: true, opacity: 0.38, envMapIntensity: 2 }); break;
@@ -49,7 +74,7 @@ function useMaterials() {
         case "chip": m = new THREE.MeshStandardMaterial({ color: "#0a0a0a", metalness: 0.5, roughness: 0.4 }); break;
         case "gold": m = new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 1, roughness: 0.3 }); break;
         case "screen": m = new THREE.MeshPhysicalMaterial({ color: "#050608", metalness: 0.2, roughness: 0.08, clearcoat: 1 }); break;
-        case "display": m = new THREE.MeshBasicMaterial({ color: "#14243a" }); break;
+        case "display": m = new THREE.MeshBasicMaterial({ map: textures().screenUI }); break;
         default: m = new THREE.MeshStandardMaterial({ color: "#222" });
       }
       m.transparent = true; // every part can fade; opaque until a chapter fades it
@@ -76,6 +101,26 @@ const smooth = (a: number, b: number, x: number) => {
   return u * u * (3 - 2 * u);
 };
 
+
+function extruded(shape:THREE.Shape,depth:number,bevel=0.05){
+  const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:24});
+  g.translate(0,0,-depth/2);return g;
+}
+function bodyGeo(){
+  const w=1.72,h=1.04,r=0.30,sh=new THREE.Shape();
+  sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);
+  sh.lineTo(w,h-0.42);sh.quadraticCurveTo(w,h,w-0.42,h);
+  sh.lineTo(-w+0.42,h);sh.quadraticCurveTo(-w,h,-w,h-0.42);
+  sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);
+  return extruded(sh,0.86,0.07);
+}
+function prismGeo(){
+  const sh=new THREE.Shape();
+  sh.moveTo(-0.62,-0.34);sh.lineTo(0.62,-0.34);sh.lineTo(0.34,0.30);sh.quadraticCurveTo(0.28,0.40,0.16,0.40);
+  sh.lineTo(-0.16,0.40);sh.quadraticCurveTo(-0.28,0.40,-0.34,0.30);sh.closePath();
+  return extruded(sh,0.78,0.045);
+}
+
 // ---------- part table
 const PARTS: PartDef[] = [
   { name: "lensGlassFront", pos: [0, 0, 0.84], off: [0, 0, 5.3], delay: 0, fade: "rest",
@@ -96,9 +141,9 @@ const PARTS: PartDef[] = [
     label: { ar: "قاعدة العدسة", en: "MOUNT", at: [0, 0.85, 0], minor: true } },
   { name: "sensor", pos: [0, 0, 0.575], off: [0, 0, 0], delay: 0, fade: "heart",
     label: { ar: "الحساس", en: "FULL-FRAME SENSOR", at: [0, -0.62, 0] } },
-  { name: "mainBoard", pos: [0.1, 0, -0.3], off: [0, 0, -2.4], delay: 0.2, fade: "heart",
+  { name: "mainBoard", pos: [0.1, 0, -0.3], off: [0.9, -0.55, -2.4], delay: 0.2, fade: "board",
     label: { ar: "اللوحة", en: "MAIN BOARD", at: [-0.9, 1, 0], minor: true } },
-  { name: "processor", pos: [0.55, 0.15, -0.36], off: [0, 0, -2.9], delay: 0.22, fade: "heart",
+  { name: "processor", pos: [0.55, 0.15, -0.36], off: [0.9, -0.55, -2.9], delay: 0.22, fade: "board",
     label: { ar: "المعالج", en: "PROCESSOR", at: [0, 0.5, 0], minor: true } },
   { name: "body", pos: [0, 0, 0], off: [0, 0, -1.35], delay: 0.22, fade: "rest",
     label: { ar: "الجسم", en: "BODY", at: [1.3, -1.15, 0] } },
@@ -133,22 +178,22 @@ function PartMeshes({ name, mat }: { name: string; mat: (k: string) => THREE.Mat
         cap: new THREE.SphereGeometry(1.2, 64, 16, 0, PI * 2, 0, 0.52),
         coat: G.disc(0.6, 0.02),
       };
-      case "lensBarrel": return { tube: G.cyl(0.72, 0.72, 1.3, 72), rim: G.torus(0.71, 0.04), accent: G.torus(0.725, 0.012), back: G.cyl(0.66, 0.7, 0.12, 64) };
-      case "focusRing": return { ring: G.cyl(0.77, 0.77, 0.42, 72) };
+      case "lensBarrel": return { tube: G.cyl(0.68, 0.72, 1.3, 72), step: G.cyl(0.63, 0.68, 0.34, 72), front: new THREE.CylinderGeometry(0.65,0.65,0.16,72,1,true), marks: new THREE.CylinderGeometry(0.705,0.705,0.22,72,1,true), rim: G.torus(0.64, 0.035), accent: G.torus(0.69, 0.012), back: G.cyl(0.62, 0.68, 0.12, 64), inner: new THREE.CylinderGeometry(0.56,0.56,0.5,64,1,true) };
+      case "focusRing": return { ring: G.cyl(0.74, 0.74, 0.42, 96), edge: G.torus(0.74, 0.018) };
       case "apertureBlades": return { blade: G.box(0.5, 0.2, 0.012), housing: G.torus(0.6, 0.06) };
-      case "sensorMount": return { ring: G.torus(0.66, 0.05), pins: G.box(0.04, 0.02, 0.02) };
+      case "sensorMount": return { ring: G.torus(0.60, 0.038), throat: G.cyl(0.60,0.60,0.16,64), pins: G.box(0.04, 0.02, 0.02) };
       case "sensor": return { chip: G.box(1.02, 0.72, 0.03), frame: G.box(1.25, 0.95, 0.02), pads: G.box(0.03, 0.06, 0.012) };
-      case "mainBoard": return { board: G.box(2.7, 1.65, 0.05), chip: G.box(0.28, 0.22, 0.05), trace: G.box(1.6, 0.012, 0.004) };
+      case "mainBoard": return { board: G.rbox(2.25, 1.38, 0.05, 0.04), chip: G.box(0.28, 0.22, 0.05), trace: G.box(1.4, 0.012, 0.004), cap: G.cyl(0.07,0.07,0.12,20) };
       case "processor": return { die: G.box(0.55, 0.55, 0.07), lid: G.box(0.42, 0.42, 0.02) };
-      case "body": return { shell: G.rbox(3.2, 2.0, 1.1, 0.14), button: G.cyl(0.07, 0.07, 0.05, 24), dot: new THREE.SphereGeometry(0.035, 16, 16), port: G.box(0.03, 0.5, 0.3) };
-      case "grip": return { grip: G.rbox(0.9, 2.04, 0.62, 0.22) };
-      case "topPlate": return { plate: G.rbox(3.05, 0.22, 1.0, 0.08) };
-      case "prismHousing": return { prism: G.cyl(0.42, 0.78, 0.64, 4) };
+      case "body": return { shell: bodyGeo(), leather: G.rbox(3.28, 1.55, 0.10, 0.16), button: G.cyl(0.07, 0.07, 0.05, 24), dot: new THREE.SphereGeometry(0.035, 16, 16), port: G.box(0.03, 0.5, 0.3), lamp: G.cyl(0.055,0.055,0.03,24), vf: G.rbox(0.26,0.15,0.05,0.03), screw: G.cyl(0.028,0.028,0.02,16), strip: G.box(1.15,0.028,0.02) };
+      case "grip": return { grip: G.rbox(0.82, 2.02, 0.78, 0.30), bulge: new THREE.CapsuleGeometry(0.34,1.15,8,24), groove: G.torus(0.30,0.035,32) };
+      case "topPlate": return { plate: G.rbox(3.30, 0.18, 0.98, 0.08), shoulder: G.rbox(1.15,0.14,0.92,0.06) };
+      case "prismHousing": return { prism: prismGeo(), brand: new THREE.PlaneGeometry(0.92,0.23), eye: G.rbox(0.42,0.26,0.16,0.06) };
       case "hotShoe": return { base: G.box(0.52, 0.05, 0.42), rail: G.box(0.52, 0.04, 0.04) };
       case "dialsAndButtons": return { dial: G.cyl(0.33, 0.33, 0.2, 40), cap: G.cyl(0.29, 0.29, 0.03, 48), btn: G.cyl(0.08, 0.08, 0.06, 24) };
       case "modeDial": return { dial: G.cyl(0.28, 0.28, 0.18, 36), cap: G.cyl(0.24, 0.24, 0.03, 48) };
       case "shutterButton": return { btn: G.cyl(0.15, 0.15, 0.09, 32), collar: G.torus(0.17, 0.03, 40) };
-      case "strapLugs": return { lug: G.torus(0.08, 0.025, 24) };
+      case "strapLugs": return { lug: G.torus(0.055, 0.018, 24) };
       case "screen": return { frame: G.rbox(2.35, 1.5, 0.1, 0.05), panel: new THREE.PlaneGeometry(2.15, 1.3) };
       case "screenHinge": return { hinge: G.cyl(0.05, 0.05, 2.2, 24) };
       case "battery": return { cell: G.box(0.55, 1.45, 0.46), contact: G.box(0.08, 0.04, 0.1) };
@@ -166,11 +211,15 @@ function PartMeshes({ name, mat }: { name: string; mat: (k: string) => THREE.Mat
     </>);
     case "lensBarrel": return (<>
       <mesh geometry={g.tube} material={mat("lensbody")} rotation={[PI / 2, 0, 0]} />
-      <mesh geometry={g.rim} material={mat("darkmetal")} position={[0, 0, 0.65]} />
-      <mesh geometry={g.accent} material={mat("red")} position={[0, 0, 0.2]} />
+      <mesh geometry={g.step} material={mat("lensbody")} rotation={[PI / 2, 0, 0]} position={[0,0,0.52]} />
+      <mesh geometry={g.front} material={mat("lensText")} rotation={[PI / 2, 0, 0]} position={[0,0,0.72]} />
+      <mesh geometry={g.marks} material={mat("barrelMarks")} rotation={[PI / 2, 0, 0]} position={[0,0,-0.28]} />
+      <mesh geometry={g.inner} material={mat("chip")} rotation={[PI / 2, 0, 0]} position={[0,0,0.42]} />
+      <mesh geometry={g.rim} material={mat("darkmetal")} position={[0, 0, 0.80]} />
+      <mesh geometry={g.accent} material={mat("red")} position={[0, 0, 0.30]} />
       <mesh geometry={g.back} material={mat("metal")} rotation={[PI / 2, 0, 0]} position={[0, 0, -0.66]} />
     </>);
-    case "focusRing": return <mesh geometry={g.ring} material={mat("knurl")} rotation={[PI / 2, 0, 0]} />;
+    case "focusRing": return (<><mesh geometry={g.ring} material={mat("knurl")} rotation={[PI / 2, 0, 0]} /><mesh geometry={g.edge} material={mat("darkmetal")} position={[0,0,0.21]} /><mesh geometry={g.edge} material={mat("darkmetal")} position={[0,0,-0.21]} /></>);
     case "apertureBlades": return (<>
       {Array.from({ length: 8 }, (_, i) => (
         <group key={i} rotation={[0, 0, (i / 8) * PI * 2]}>
@@ -180,6 +229,7 @@ function PartMeshes({ name, mat }: { name: string; mat: (k: string) => THREE.Mat
       <mesh geometry={g.housing} material={mat("lensbody")} />
     </>);
     case "sensorMount": return (<>
+      <mesh geometry={g.throat} material={mat("chip")} rotation={[PI/2,0,0]} position={[0,0,-0.06]} />
       <mesh geometry={g.ring} material={mat("metal")} />
       {Array.from({ length: 10 }, (_, i) => (
         <mesh key={i} geometry={g.pins} material={mat("gold")} position={[Math.cos(PI * 1.15 + i * 0.07) * 0.56, Math.sin(PI * 1.15 + i * 0.07) * 0.56, 0.02]} />
@@ -198,8 +248,9 @@ function PartMeshes({ name, mat }: { name: string; mat: (k: string) => THREE.Mat
         <mesh key={i} geometry={g.chip} material={mat("chip")} position={[x, y, -0.05]} />
       ))}
       {Array.from({ length: 9 }, (_, i) => (
-        <mesh key={`t${i}`} geometry={g.trace} material={mat("gold")} position={[-0.2, -0.7 + i * 0.17, -0.027]} />
+        <mesh key={`t${i}`} geometry={g.trace} material={mat("gold")} position={[-0.2, -0.55 + i * 0.14, -0.027]} />
       ))}
+      {[[-0.95,0.55],[0.85,0.45],[-0.55,-0.5]].map(([x,y],i)=>(<mesh key={`c${i}`} geometry={g.cap} material={mat("darkmetal")} rotation={[PI/2,0,0]} position={[x,y,-0.08]} />))}
     </>);
     case "processor": return (<>
       <mesh geometry={g.die} material={mat("chip")} />
@@ -207,14 +258,19 @@ function PartMeshes({ name, mat }: { name: string; mat: (k: string) => THREE.Mat
     </>);
     case "body": return (<>
       <mesh geometry={g.shell} material={mat("shell")} />
-      <mesh geometry={g.dot} material={mat("red")} position={[0.55, 0.62, 0.56]} />
-      <mesh geometry={g.button} material={mat("darkmetal")} rotation={[PI / 2, 0, 0]} position={[0.9, -0.55, 0.56]} />
-      <mesh geometry={g.button} material={mat("darkmetal")} rotation={[PI / 2, 0, 0]} position={[0.9, -0.3, 0.56]} />
-      <mesh geometry={g.port} material={mat("rubber")} position={[1.6, -0.2, 0.05]} />
+      <mesh geometry={g.leather} material={mat("rubber")} position={[0.08,-0.14,0.47]} />
+      
+      <mesh geometry={g.vf} material={mat("screen")} position={[1.22,0.68,0.52]} />
+      <mesh geometry={g.lamp} material={mat("red")} rotation={[PI/2,0,0]} position={[1.28,0.28,0.55]} />
+      <mesh geometry={g.dot} material={mat("red")} position={[0.72, 0.62, 0.56]} />
+      <mesh geometry={g.button} material={mat("darkmetal")} rotation={[PI / 2, 0, 0]} position={[0.92, -0.55, 0.56]} />
+      <mesh geometry={g.button} material={mat("darkmetal")} rotation={[PI / 2, 0, 0]} position={[0.92, -0.28, 0.56]} />
+      <mesh geometry={g.port} material={mat("rubber")} position={[1.72, -0.2, 0.05]} />
+      {[[-1.55,0.85],[1.55,0.85],[-1.55,-0.85],[1.55,-0.85]].map(([x,y],i)=>(<mesh key={i} geometry={g.screw} material={mat("metal")} rotation={[PI/2,0,0]} position={[x,y,0.52]} />))}
     </>);
-    case "grip": return <mesh geometry={g.grip} material={mat("rubber")} />;
-    case "topPlate": return <mesh geometry={g.plate} material={mat("shell")} />;
-    case "prismHousing": return <mesh geometry={g.prism} material={mat("shell")} rotation={[0, PI / 4, 0]} scale={[1, 1, 0.9]} />;
+    case "grip": return (<><mesh geometry={g.grip} material={mat("rubber")} rotation={[0,0,0.04]} /><mesh geometry={g.bulge} material={mat("rubber")} position={[-0.22,0,0.16]} scale={[0.62,0.96,0.58]} /></>);
+    case "topPlate": return (<><mesh geometry={g.plate} material={mat("shell")} /><mesh geometry={g.shoulder} material={mat("shell")} position={[-1.05,0.10,0.08]} /></>);
+    case "prismHousing": return (<><mesh geometry={g.prism} material={mat("shell")} /><mesh geometry={g.brand} material={mat("brand")} position={[0,0.02,0.47]} /><mesh geometry={g.eye} material={mat("rubber")} position={[0,0.05,-0.48]} /></>);
     case "hotShoe": return (<>
       <mesh geometry={g.base} material={mat("metal")} />
       <mesh geometry={g.rail} material={mat("metal")} position={[0, 0.03, 0.19]} />
@@ -222,12 +278,12 @@ function PartMeshes({ name, mat }: { name: string; mat: (k: string) => THREE.Mat
     </>);
     case "dialsAndButtons": return (<>
       <mesh geometry={g.dial} material={mat("knurl")} />
-      <mesh geometry={g.cap} material={mat("darkmetal")} position={[0, 0.11, 0]} />
+      <mesh geometry={g.cap} material={mat("dialTop")} position={[0, 0.11, 0]} />
       <mesh geometry={g.btn} material={mat("darkmetal")} position={[0.45, -0.05, 0.25]} />
     </>);
     case "modeDial": return (<>
       <mesh geometry={g.dial} material={mat("knurl")} />
-      <mesh geometry={g.cap} material={mat("darkmetal")} position={[0, 0.1, 0]} />
+      <mesh geometry={g.cap} material={mat("dialTop")} position={[0, 0.1, 0]} />
     </>);
     case "shutterButton": return (<>
       <mesh geometry={g.btn} material={mat("metal")} />
@@ -308,6 +364,7 @@ export default function CameraModel({ pose }: { pose: React.MutableRefObject<Pos
       let o = 1;
       if (fade === "rest") o = (1 - p.heart) * (1 - p.strip);
       else if (fade === "heart") o = 1 - p.strip;
+      else if (fade === "board") o = (1 - p.strip) * (1 - p.heart * 0.82);
       else o = 1 - p.heart;
       const base = (m.userData.baseOpacity as number) ?? 1;
       m.opacity = base * o;
